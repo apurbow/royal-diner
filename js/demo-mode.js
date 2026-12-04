@@ -19,20 +19,22 @@
             detailThree: "No payment is collected.",
             detailFour: "Information entered into forms, along with cart, order and reservation details, is stored only in this browser. It is not sent to a server.",
             thanks: "Thank you for taking the time to explore ROYAL DINER.",
-            confirm: "I Understand & Continue"
+            confirm: "I Understand & Continue",
+            confirmCountdown: "Continue in {seconds} seconds…"
         },
         ja: {
             kicker: "ご利用前にご確認ください",
             languageLabel: "表示言語",
             title: "ROYAL DINERへようこそ",
-            intro: "探検する前に、このサイトは卒業制作の発表用に作られたデモサイトであることを覚えておいてね。",
+            intro: "探検する前に、このサイトは卒業制作の発表用に作られたデモサイトであることを覚えておいてください。",
             detailsHeading: "このサイトについて",
             detailOne: "ROYAL DINERは架空のレストランです。店舗情報、メニュー、商品説明、写真、価格などは、すべて卒業制作のために作成したものです。",
             detailTwo: "ご注文、配達・テイクアウトの申し込み、テーブル予約は操作体験用の模擬機能です。実際の店舗には送信されず、商品やサービスの提供も行われません。",
             detailThree: "実際のお支払いは発生しません。",
             detailFour: "フォームへの入力内容や、カート・注文・予約の情報は、このブラウザ内にのみ保存されます。サーバーへ送信されることはありません。",
             thanks: "ROYAL DINERをご覧いただき、ありがとうございます。",
-            confirm: "確認してサイトを見る"
+            confirm: "確認してサイトを見る",
+            confirmCountdown: "あと{seconds}秒で続行できます…"
         }
     };
 
@@ -45,6 +47,11 @@
     let currentModalLanguage = "en";
     let loadingFinished = false;
     let loadFallbackTimer = null;
+    let countdownTimer = null;
+    let countdownRemaining = 5;
+    let countdownStarted = false;
+    let countdownComplete = false;
+    const CONFIRMATION_COUNTDOWN_SECONDS = 6;
     const pageState = new Map();
 
     function getStoredTimestamp() {
@@ -100,12 +107,53 @@
         setText("demoDetailFour", t.detailFour);
         setText("demoConfirmationThanks", t.thanks);
         setText("demoConfirmButtonText", t.confirm);
+        if (countdownStarted) updateConfirmButton();
 
         if (languageSelect) {
             languageSelect.value = currentModalLanguage;
             languageSelect.setAttribute("aria-label", t.languageLabel);
         }
         document.documentElement.setAttribute("data-demo-language", currentModalLanguage);
+    }
+
+    function updateConfirmButton() {
+        if (!confirmButton) return;
+
+        const t = copy[currentModalLanguage];
+        const label = countdownComplete
+            ? t.confirm
+            : t.confirmCountdown.replace("{seconds}", String(countdownRemaining));
+
+        setText("demoConfirmButtonText", label);
+        confirmButton.disabled = !countdownComplete;
+        confirmButton.setAttribute("aria-disabled", String(!countdownComplete));
+    }
+
+    function startConfirmationCountdown() {
+        if (!confirmButton) return;
+
+        if (countdownTimer !== null) {
+            window.clearInterval(countdownTimer);
+            countdownTimer = null;
+        }
+
+        countdownStarted = true;
+        countdownComplete = false;
+        countdownRemaining = CONFIRMATION_COUNTDOWN_SECONDS;
+        updateConfirmButton();
+
+        countdownTimer = window.setInterval(() => {
+            countdownRemaining -= 1;
+
+            if (countdownRemaining <= 0) {
+                countdownRemaining = 0;
+                countdownComplete = true;
+                window.clearInterval(countdownTimer);
+                countdownTimer = null;
+            }
+
+            updateConfirmButton();
+        }, 1000);
     }
 
     function setUnderlyingPageInert(inert) {
@@ -182,6 +230,7 @@
                 }
                 window.requestAnimationFrame(() => {
                     document.documentElement.classList.add("demo-gate-modal-visible");
+                    startConfirmationCountdown();
                     window.setTimeout(() => languageSelect?.focus({ preventScroll: true }), 140);
                     document.addEventListener("keydown", trapFocus, true);
                 });
@@ -200,7 +249,12 @@
     }
 
     function releaseGate() {
-        if (!gate || !document.documentElement.classList.contains("demo-gate-pending")) return;
+        if (!gate || !document.documentElement.classList.contains("demo-gate-pending") || !countdownComplete) return;
+
+        if (countdownTimer !== null) {
+            window.clearInterval(countdownTimer);
+            countdownTimer = null;
+        }
 
         saveConfirmation();
         if (typeof window.setSiteLanguage === "function") {
@@ -229,7 +283,10 @@
     }
 
     function bindEvents() {
-        languageSelect?.addEventListener("change", () => renderModalLanguage(languageSelect.value));
+        languageSelect?.addEventListener("change", () => {
+            renderModalLanguage(languageSelect.value);
+            if (countdownStarted) startConfirmationCountdown();
+        });
         confirmButton?.addEventListener("click", releaseGate);
     }
 

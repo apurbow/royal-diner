@@ -227,7 +227,7 @@ html.demo-gate-releasing .demo-confirmation {
 .demo-confirmation-intro {
     max-width: 520px;
     margin: 0 auto 23px;
-    color: #74513F;
+    color: #e83131;
     font-family: "Nunito Sans", "Noto Sans JP", sans-serif;
     font-size: .94rem;
     line-height: 1.8;
@@ -301,6 +301,18 @@ html.demo-gate-releasing .demo-confirmation {
     cursor: pointer;
     transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
+
+#demoConfirmButton:disabled {
+    background: #D0CCC6;
+    color: #77716A;
+    border-color: #C5BFB7;
+    cursor: not-allowed;
+    opacity: 1;
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+}
+
 .demo-confirm-button:hover {
     transform: translateY(-2px);
     border-color: #895737;
