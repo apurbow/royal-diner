@@ -23,6 +23,7 @@
     <!-- Global CSS -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/cart.css">
+    <link rel="stylesheet" href="css/chatbot.css">
     <link rel="stylesheet" href="css/order.css">
     <link rel="stylesheet" href="css/language-typography.css">
     <link rel="stylesheet" href="css/motion.css">
@@ -513,6 +514,59 @@
             </div>
         </div>
     </footer>
+    <div class="rd-chatbot" id="royalDinerChatbot">
+    <button class="rd-chatbot-launcher" id="royalChatLauncher" type="button" aria-controls="royalChatPanel"
+        aria-expanded="false" aria-label="Open Royal Diner chat" title="Chat with Royal Diner">
+        <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>
+        <span class="rd-chatbot-launcher-pulse" aria-hidden="true"></span>
+    </button>
+
+    <aside class="rd-chatbot-panel" id="royalChatPanel" role="dialog" aria-modal="false"
+        aria-labelledby="royalChatTitle" aria-hidden="true" hidden>
+        <header class="rd-chatbot-header">
+            <span class="rd-chatbot-brand-icon" aria-hidden="true"><i class="bi bi-cup-hot-fill"></i></span>
+            <div class="rd-chatbot-heading">
+                <h2 id="royalChatTitle">Royal Assistant</h2>
+                <p id="royalChatStatus">Restaurant guide · Local demo</p>
+            </div>
+            <div class="rd-chatbot-header-actions">
+                <button class="rd-chatbot-icon-button" id="royalChatClear" type="button" aria-label="Clear conversation" title="Clear conversation">
+                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                </button>
+                <button class="rd-chatbot-icon-button" id="royalChatClose" type="button" aria-label="Close chat" title="Close chat">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="rd-chatbot-main">
+            <div class="rd-chatbot-intro" id="royalChatIntro">
+                Ask about our menu, ordering, reservations or restaurant information.
+            </div>
+            <div class="rd-chatbot-suggestions" id="royalChatSuggestions" aria-label="Suggested questions"></div>
+            <div class="rd-chatbot-messages" id="royalChatMessages" role="log" aria-live="polite"
+                aria-relevant="additions text" aria-label="Chat conversation"></div>
+            <div class="rd-chatbot-typing" id="royalChatTyping" aria-live="polite" hidden>
+                <span></span><span></span><span></span>
+                <span class="rd-chatbot-typing-label" id="royalChatTypingLabel">Preparing a reply</span>
+            </div>
+        </div>
+
+        <form class="rd-chatbot-composer" id="royalChatForm">
+            <label class="visually-hidden" for="royalChatInput">Type your message</label>
+            <textarea id="royalChatInput" rows="1" maxlength="500" placeholder="Type your message..."
+                aria-label="Type your message"></textarea>
+            <button class="rd-chatbot-send" id="royalChatSend" type="submit" aria-label="Send message" disabled>
+                <i class="bi bi-send-fill" aria-hidden="true"></i>
+            </button>
+        </form>
+        <p class="rd-chatbot-disclaimer" id="royalChatDisclaimer">
+            This is a local demo assistant, not a live AI service. Answers use information and rules built into this website.
+        </p>
+    </aside>
+</div>
+
+
     <div id="cartBackdrop" class="cart-backdrop" hidden aria-hidden="true"></div>
     <aside id="cartDrawer" class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle"
         aria-describedby="cartDrawerCount" aria-hidden="true" inert>
@@ -597,6 +651,8 @@
     <script src="js/order.js"></script>
     <script src="js/motion.js"></script>
     <script src="js/demo-mode.js"></script>
+    <script src="js/chatbot-knowledge.js"></script>
+    <script src="js/chatbot.js"></script>
 </body>
 
 </html>
